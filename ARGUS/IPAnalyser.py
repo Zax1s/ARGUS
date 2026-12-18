@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import nvdlib
 
+tmt = float(20)
+
 def IPAnalyser(ip):
     OSAll = []
     hardwareAll = []
@@ -18,7 +20,12 @@ def IPAnalyser(ip):
                 continue
             if apiList[i]["api_key"] == "None":
                 api_url = apiList[i]["api_name"].format(ip=ip)
-                resp = requests.get(url=api_url)
+                try:
+                    resp = requests.get(url=api_url, timeout=tmt)
+                except requests.exceptions.Timeout:
+                    return (-1, api_url)
+                except requests.exceptions.RequestException as e:
+                    return (-2)
                 data = ast.literal_eval(resp.text)
                 try:
                     ports = sorted(data["ports"])
